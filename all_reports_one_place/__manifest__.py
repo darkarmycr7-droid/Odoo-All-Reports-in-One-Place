@@ -14,11 +14,12 @@ Reports export to Excel and PDF, configurations can be saved (own or shared),
 and reports can be emailed on a schedule to authorised users, each recipient
 receiving the figures their own access rights allow.
 """,
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.0.1',
     'category': 'Productivity/Reporting',
     'license': 'LGPL-3',
     'author': 'Shaheen Muzamil Abas',
     'maintainer': 'Shaheen Muzamil Abas',
+    'support': 'darkarmycr7@gmail.com',
     'price': 0.0,
     'currency': 'USD',
     'images': ['static/description/banner.png'],
