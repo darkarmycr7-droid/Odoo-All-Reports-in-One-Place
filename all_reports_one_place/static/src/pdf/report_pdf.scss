@@ -1,0 +1,75 @@
+// PDF export of the reporting app (wkhtmltopdf). Plain tables: no flex/grid.
+$arop-ink: #1f2933;
+$arop-muted: #6b7785;
+$arop-line: #d9dee5;
+$arop-accent: #2e6da4;
+
+.arop-pdf-header, .arop-pdf, .arop-pdf-footer {
+    font-family: Arial, Helvetica, sans-serif;
+    color: $arop-ink;
+}
+.arop-pdf-head {
+    width: 100%;
+    border-bottom: 2px solid $arop-accent;
+    td { vertical-align: middle; padding-bottom: 6px; }
+    .arop-pdf-logo { width: 130px; img { max-height: 48px; max-width: 120px; } }
+    .arop-pdf-eyebrow { color: $arop-accent; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: .04em; }
+    .arop-pdf-title { font-size: 19px; font-weight: bold; }
+    .arop-pdf-sub { color: $arop-muted; font-size: 11px; }
+    .arop-pdf-meta { text-align: right; font-size: 10px; color: $arop-muted; white-space: nowrap; }
+}
+.arop-pdf { font-size: 10px; }
+.arop-pdf-muted { color: $arop-muted; }
+.arop-pdf-filters {
+    margin-bottom: 8px;
+    .arop-pdf-filter { display: inline-block; margin-right: 18px; color: $arop-muted; white-space: nowrap; }
+}
+.arop-pdf-note {
+    background: #eef3f8; border-left: 3px solid $arop-accent; padding: 4px 8px; margin: 4px 0; color: #34404d;
+}
+.arop-pdf-kpis {
+    width: 100%; border-collapse: separate; border-spacing: 6px; margin: 2px -6px 6px;
+    td { border: 1px solid $arop-line; border-left: 3px solid $arop-accent; padding: 6px 8px; vertical-align: top; width: 20%; }
+    .arop-pdf-kpi-label { color: $arop-muted; font-size: 9px; font-weight: bold; text-transform: uppercase; }
+    .arop-pdf-kpi-value { font-size: 15px; font-weight: bold; }
+    .arop-pdf-kpi-prev { color: $arop-muted; font-size: 9px; }
+    .arop-up { color: #2f7d4f; }
+    .arop-down { color: #b0413e; }
+}
+.arop-pdf-chart {
+    page-break-inside: avoid; border: 1px solid $arop-line; padding: 6px 8px; margin: 6px 0;
+    .arop-pdf-chart-title { font-weight: bold; font-size: 11px; margin-bottom: 4px; }
+    .arop-pdf-legend { color: $arop-muted; margin-bottom: 4px; }
+}
+.arop-pdf-bars {
+    width: 100%;
+    td { padding: 1px 0; vertical-align: middle; }
+    .arop-pdf-bar-label { width: 28%; padding-right: 8px; text-align: right; color: #34404d; }
+    .arop-pdf-bar-row { white-space: nowrap; height: 12px; }
+    .arop-pdf-bar { display: inline-block; height: 9px; border-radius: 0 2px 2px 0; vertical-align: middle; }
+    .arop-pdf-bar-text { font-size: 9px; color: $arop-muted; margin-left: 4px; vertical-align: middle; }
+}
+.arop-swatch { display: inline-block; width: 9px; height: 9px; margin: 0 2px 0 8px; }
+.arop-slot-1 { background: #2e6da4; }
+.arop-slot-2 { background: #e39b3b; }
+.arop-slot-3 { background: #5a9e6f; }
+.arop-slot-4 { background: #8e6bb8; }
+.arop-neg { background: #b0413e; }
+.arop-neg-text { color: #b0413e; }
+.arop-pdf-table {
+    width: 100%; border-collapse: collapse; margin-top: 8px;
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+    th { background: #e8eef5; border-bottom: 1px solid #9aa7b5; padding: 4px 5px; font-size: 9px; text-transform: uppercase; }
+    td { border-bottom: 1px solid #eceff3; padding: 3px 5px; }
+    tfoot td { font-weight: bold; border-top: 1.5px solid $arop-ink; border-bottom: none; }
+    .arop-row-section td { font-weight: bold; text-transform: uppercase; background: #f3f5f8; }
+    .arop-row-subtotal td { font-weight: bold; }
+    .arop-row-total td { font-weight: bold; border-top: 1px solid $arop-ink; }
+    .arop-row-check td { font-style: italic; color: $arop-muted; }
+}
+.arop-pdf-count { text-align: right; margin-top: 4px; }
+.arop-pdf-foot {
+    width: 100%; font-size: 9px; color: $arop-muted; border-top: 1px solid $arop-line;
+    td { padding-top: 4px; width: 33%; }
+}

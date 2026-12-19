@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="all_reports_one_place.ReportHub">
+        <div class="o_action arop-report arop-hub">
+            <ControlPanel>
+                <t t-set-slot="control-panel-actions">
+                    <div class="arop-hub-search">
+                        <i class="oi" data-icon="search" aria-hidden="true"/>
+                        <input type="search" class="form-control form-control-sm" placeholder="Find a report…"
+                               aria-label="Find a report" t-att-value="this.state.search"
+                               t-on-input="(ev) => this.onSearch(ev)"/>
+                    </div>
+                </t>
+            </ControlPanel>
+            <div class="o_content arop-content">
+                <div t-if="this.state.catalog and !this.categories.length" class="arop-empty-state">
+                    <i class="oi oi-2x mb-3" data-icon="folder_open" aria-hidden="true"/>
+                    <p t-if="this.state.search">No report matches “<t t-out="this.state.search"/>”.</p>
+                    <p t-else="">No reports are authorised for your reporting roles.</p>
+                </div>
+                <div class="arop-hub-grid">
+                    <t t-foreach="this.categories" t-as="category" t-key="category.id">
+                        <section class="arop-hub-card">
+                            <header class="arop-hub-card-head">
+                                <span class="arop-hub-icon"><i class="oi" t-att-data-icon="category.icon or 'description'" aria-hidden="true"/></span>
+                                <div>
+                                    <h2 t-out="category.name"/>
+                                    <p t-out="category.description"/>
+                                </div>
+                                <span class="arop-hub-count" t-att-title="category.availableCount + ' ready of ' + category.reports.length">
+                                    <t t-out="category.availableCount"/>/<t t-out="category.reports.length"/>
+                                </span>
+                            </header>
+                            <ul class="arop-hub-list">
+                                <t t-foreach="category.reports" t-as="report" t-key="report.key">
+                                    <li>
+                                        <button type="button" class="arop-hub-item" t-att-disabled="!report.available"
+                                                t-on-click="() => this.open(report)">
+                                            <span t-out="report.name"/>
+                                            <span t-if="report.available" class="arop-hub-go"><i class="oi" data-icon="chevron_right" aria-hidden="true"/></span>
+                                            <span t-else="" class="arop-hub-badge" t-out="report.reason"/>
+                                        </button>
+                                    </li>
+                                </t>
+                            </ul>
+                        </section>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

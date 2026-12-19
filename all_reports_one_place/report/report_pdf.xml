@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_arop_portrait" model="report.paperformat">
+        <field name="name">All Reports (A4 portrait)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">30</field>
+        <field name="margin_bottom">16</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_spacing">26</field>
+        <field name="dpi">90</field>
+    </record>
+    <record id="paperformat_arop_landscape" model="report.paperformat">
+        <field name="name">All Reports (A4 landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">30</field>
+        <field name="margin_bottom">16</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_spacing">26</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Not bound to any model menu: rendered by the export service with prepared data -->
+    <record id="action_report_pdf" model="ir.actions.report">
+        <field name="name">Report (PDF)</field>
+        <field name="model">arop.report.definition</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">all_reports_one_place.report_document</field>
+        <field name="paperformat_id" ref="paperformat_arop_portrait"/>
+    </record>
+    <record id="action_report_pdf_landscape" model="ir.actions.report">
+        <field name="name">Report (PDF, landscape)</field>
+        <field name="model">arop.report.definition</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">all_reports_one_place.report_document</field>
+        <field name="paperformat_id" ref="paperformat_arop_landscape"/>
+    </record>
+
+    <template id="report_document">
+        <t t-call="web.html_container">
+            <t t-set="h" t-value="arop['header']"/>
+            <div class="header arop-pdf-header">
+                <table class="arop-pdf-head">
+                    <tr>
+                        <td class="arop-pdf-logo">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+                        </td>
+                        <td>
+                            <div class="arop-pdf-eyebrow" t-out="', '.join(h.get('companies') or [h['company_name']])"/>
+                            <div class="arop-pdf-title" t-out="h['title']"/>
+                            <div class="arop-pdf-sub" t-out="arop['period_text']"/>
+                        </td>
+                        <td class="arop-pdf-meta">
+                            <div>Currency: <b t-out="h['currency_name']"/></div>
+                            <div>Generated <t t-out="arop['generated']"/></div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="article arop-pdf">
+                <div t-if="arop['filter_lines']" class="arop-pdf-filters">
+                    <t t-foreach="arop['filter_lines']" t-as="line">
+                        <span class="arop-pdf-filter"><b t-out="line[0]"/>: <t t-out="line[1]"/></span>
+                    </t>
+                </div>
+
+                <table t-if="arop['kpi_rows']" class="arop-pdf-kpis">
+                    <tr t-foreach="arop['kpi_rows']" t-as="kpi_row">
+                        <t t-foreach="kpi_row" t-as="kpi">
+                            <td>
+                                <div class="arop-pdf-kpi-label" t-out="kpi['label']"/>
+                                <div class="arop-pdf-kpi-value" t-out="kpi['value']"/>
+                                <div t-if="kpi['previous']" class="arop-pdf-kpi-prev">
+                                    vs <t t-out="kpi['previous']"/>
+                                    <span t-if="kpi['growth']" t-att-class="kpi['up'] and 'arop-up' or 'arop-down'">
+                                        (<t t-out="kpi['growth']"/>)
+                                    </span>
+                                </div>
+                            </td>
+                        </t>
+                    </tr>
+                </table>
+
+                <div t-foreach="arop['notes']" t-as="note" class="arop-pdf-note" t-out="note"/>
+
+                <div t-foreach="arop['charts']" t-as="chart" class="arop-pdf-chart">
+                    <div class="arop-pdf-chart-title"><t t-out="chart['title']"/>
+                        <span class="arop-pdf-muted" t-if="chart['subtitle']"> · <t t-out="chart['subtitle']"/></span>
+                    </div>
+                    <div t-if="chart['legend']" class="arop-pdf-legend">
+                        <t t-foreach="chart['legend']" t-as="name">
+                            <span t-attf-class="arop-swatch arop-slot-#{name_index + 1}"/> <t t-out="name"/>
+                        </t>
+                    </div>
+                    <table class="arop-pdf-bars">
+                        <tr t-foreach="chart['lines']" t-as="line">
+                            <td class="arop-pdf-bar-label" t-out="line['label']"/>
+                            <td class="arop-pdf-bar-cell">
+                                <div t-foreach="line['bars']" t-as="bar" class="arop-pdf-bar-row">
+                                    <span t-attf-class="arop-pdf-bar arop-slot-#{bar['slot']} #{bar['negative'] and 'arop-neg' or ''}"
+                                          t-attf-style="width: #{max(bar['width'] * 0.8, 0.5)}%"/>
+                                    <span class="arop-pdf-bar-text" t-out="bar['text']"/>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <table t-if="arop['columns']" class="arop-pdf-table">
+                    <thead>
+                        <tr>
+                            <th t-foreach="arop['columns']" t-as="col" t-att-class="col['type'] in ('monetary','float','integer','percent') and 'text-end' or ''"
+                                t-out="col['label']"/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="arop['rows']" t-as="row" t-attf-class="arop-row-#{row['style']}">
+                            <td t-foreach="row['cells']" t-as="cell"
+                                t-attf-class="#{cell['numeric'] and 'text-end text-nowrap' or ''} #{cell['negative'] and 'arop-neg-text' or ''}"
+                                t-attf-style="#{cell_first and row['level'] and ('padding-left: %spx' % (4 + 14 * row['level'])) or ''}"
+                                t-out="cell['text']"/>
+                        </tr>
+                        <tr t-if="not arop['rows']">
+                            <td t-att-colspan="len(arop['columns'])" class="arop-pdf-muted">No records match the selected filters.</td>
+                        </tr>
+                    </tbody>
+                    <tfoot t-if="arop['total_cells']">
+                        <tr>
+                            <td t-foreach="arop['total_cells']" t-as="cell" t-att-class="cell['numeric'] and 'text-end text-nowrap' or ''">
+                                <t t-if="cell_first and not cell['text']">Total</t>
+                                <t t-else="" t-out="cell['text']"/>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div t-if="arop['columns']" class="arop-pdf-muted arop-pdf-count">
+                    <t t-out="arop['shown']"/> of <t t-out="arop['count']"/> rows
+                </div>
+            </div>
+
+            <div class="footer arop-pdf-footer">
+                <table class="arop-pdf-foot">
+                    <tr>
+                        <td>Generated by <t t-out="h['generated_by']"/> on <t t-out="arop['generated']"/></td>
+                        <td class="text-center"><t t-out="h['title']"/></td>
+                        <td class="text-end">Page <span class="page"/> / <span class="topage"/></td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+</odoo>
